@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety Inspection Checklist</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --secondary-color: #f4f6f9;
+            --text-color: #333;
+            --border-color: #ddd;
+            --success-color: #28a745;
+            --bg-body: #e9ecef;
+            --nav-height: 60px;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        /* Main Container */
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh; /* Fixed height to allow internal scrolling */
+        }
+
+        /* Status Bar (Top) */
+        .status-bar {
+            background: #fff;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-title {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .progress-container {
+            width: 60%;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--success-color);
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.8rem;
+            color: #666;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        /* Content Area (Middle) */
+        .content-area {
+            flex: 1;
+            overflow-y: auto; /* Scrollable content */
+            padding: 20px;
+            scroll-behavior: smooth;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Section Styling */
+        .section-block {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed #ccc;
+        }
+        
+        .section-block:last-child {
+            border-bottom: none;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            font-size: 1.4rem;
+            margin-top: 0;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        h3 {
+            background: #f8f9fa;
+            padding: 10px;
+            border-left: 4px solid var(--primary-color);
+            margin-top: 20px;
+            font-size: 1.1rem;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Custom Checkbox/Radio Styling */
+        .check-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 10px;
+        }
+
+        .check-item {
+            background: #fff;
+            border: 1px solid #eee;
+            padding: 10px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .check-item:hover {
+            background: #f0f7ff;
+            border-color: var(--primary-color);
+        }
+
+        .check-item input {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .yes-no-group {
+            display: flex;
+            gap: 20px;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+
+        .yes-no-group label {
+            margin: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: normal;
+        }
+
+        /* Tables */
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--secondary-color);
+        }
+
+        td input {
+            border: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        /* Navigation (Bottom of Container) */
+        .bottom-nav {
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            padding: 10px;
+            gap: 5px;
+            overflow-x: auto; /* Allow horizontal scroll on small screens */
+            justify-content: space-between;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 12px 5px;
+            border: none;
+            background: #f8f9fa;
+            color: #555;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            white-space: nowrap;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .nav-btn:hover {
+            background: #e2e6ea;
+        }
+
+        .nav-btn.active {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            background: var(--success-color);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .signature-pad {
+            border: 2px dashed #ccc;
+            height: 100px;
+            background: #fafafa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Top Status Bar -->
+    <div class="status-bar">
+        <div class="status-title">Safety Audit Progress</div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-text" id="progressText">0%</div>
+    </div>
+
+    <!-- Scrollable Content Area -->
+    <div class="content-area">
+
+        <!-- TAB 1: Site & General Conditions (Sec 1-4) -->
+        <div id="tab1" class="tab-content active">
+            <!-- Section 1 -->
+            <div class="section-block">
+                <h2>Section 1: General Information</h2>
+                <div class="form-group"><label>Date</label><input type="date"></div>
+                <div class="form-group"><label>Name of the site</label><input type="text"></div>
+                <div class="form-group"><label>Inspected by</label><input type="text"></div>
+                <div class="form-group"><label>Department</label><input type="text"></div>
+            </div>
+
+            <!-- Section 2 -->
+            <div class="section-block">
+                <h2>Section 2: Damage to Surfaces</h2>
+                <h3>Check for damage:</h3>
+                <div class="check-list">
+                    <label class="check-item"><input type="checkbox"> Floor</label>
+                    <label class="check-item"><input type="checkbox"> Walls</label>
+                    <label class="check-item"><input type="checkbox"> Ceiling</label>
+                    <label class="check-item"><input type="checkbox"> Doors</label>
+                    <label class="check-item"><input type="checkbox"> Windows</label>
+                    <label class="check-item"><input type="checkbox"> Out yard</label>
+                </div>
+                <div class="form-group">
+                    <label>Are all surfaces free from significant damage?</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s2_q1" value="Yes"> Yes</label>
+                        <label><input type="radio" name="s2_q1" value="No"> No</label>
+                    </div>
+                </div>
+                <div class="form-group"><label>Surface damage extra comments</label><textarea></textarea></div>
+            </div>
+
+            <!-- Section 3 -->
+            <div class="section-block">
+                <h2>Section 3: Obstructions</h2>
+                <h3>Make sure there are no obstructions:</h3>
+                <div class="check-list">
+                    <label class="check-item"><input type="checkbox"> Aisles</label>
+                    <label class="check-item"><input type="checkbox"> Loading docks</label>
+                    <label class="check-item"><input type="checkbox"> Shutter pathways</label>
+                    <label class="check-item"><input type="checkbox"> Offices</label>
+                    <label class="check-item"><input type="checkbox"> Entry/exit</label>
+                    <label class="check-item"><input type="checkbox"> Workstation Area</label>
+                    <label class="check-item"><input type="checkbox"> Corridors</label>
+                    <label class="check-item"><input type="checkbox"> Reception Area</label>
+                    <label class="check-item"><input type="checkbox"> Fire Exits/Emergency</label>
+                    <label class="check-item"><input type="checkbox"> Shutter Exits</label>
+                </div>
+                <div class="form-group">
+                    <label>Are all areas clear from obstructions?</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s3_q1" value="Yes"> Yes</label>
+                        <label><input type="radio" name="s3_q1" value="No"> No</label>
+                    </div>
+                </div>
+                <div class="form-group"><label>Obstructions Extra Comments</label><textarea></textarea></div>
+            </div>
+
+            <!-- Section 4 -->
+            <div class="section-block">
+                <h2>Section 4: Cleanliness</h2>
+                <h3>Inspect cleanliness:</h3>
+                <div class="check-list">
+                    <label class="check-item"><input type="checkbox"> No trash lying around</label>
+                    <label class="check-item"><input type="checkbox"> Trash Bins are emptied</label>
+                    <label class="check-item"><input type="checkbox"> No spillages</label>
+                    <label class="check-item"><input type="checkbox"> Toilets are clean</label>
+                    <label class="check-item"><input type="checkbox"> Floors are swept/hoovered</label>
+                    <label class="check-item"><input type="checkbox"> Hazardous materials stored/labelled</label>
+                    <label class="check-item"><input type="checkbox"> MHE charging area maintained</label>
+                </div>
+                <div class="form-group">
+                    <label>Is the warehouse clean?</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s4_q1" value="Yes"> Yes</label>
+                        <label><input type="radio" name="s4_q1" value="No"> No</label>
+                    </div>
+                </div>
+                <div class="form-group"><label>Cleanliness Extra Comments</label><textarea></textarea></div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Infrastructure & Fire Safety (Sec 5-7) -->
+        <div id="tab2" class="tab-content">
+            <!-- Section 5 -->
+            <div class="section-block">
+                <h2>Section 5: Warehouse Lighting / Biometric</h2>
+                <h3>Check Lighting/Biometric:</h3>
+                <div class="check-list">
+                    <label class="check-item"><input type="checkbox"> Aisles</label>
+                    <label class="check-item"><input type="checkbox"> Exits</label>
+                    <label class="check-item"><input type="checkbox"> Offices</label>
+                    <label class="check-item"><input type="checkbox"> Workstations</label>
+                    <label class="check-item"><input type="checkbox"> Corridors</label>
+                    <label class="check-item"><input type="checkbox"> Reception Area</label>
+                    <label class="check-item"><input type="checkbox"> Bathrooms</label>
+                    <label class="check-item"><input type="checkbox"> Loading Docks</label>
+                    <label class="check-item"><input type="checkbox"> Biometric</label>
+                </div>
+                <div class="form-group">
+                    <label>Is all lighting working and sufficient?</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s5_q1" value="Yes"> Yes</label>
+                        <label><input type="radio" name="s5_q1" value="No"> No</label>
+                    </div>
+                </div>
+                <div class="form-group"><label>Lighting Issues List (1-8)</label><textarea></textarea></div>
+            </div>
+
+            <!-- Section 6 -->
+            <div class="section-block">
+                <h2>Section 6: Fire Fighting System</h2>
+                <h3>Examine Fire Systems:</h3>
+                <div class="check-list">
+                    <label class="check-item"><input type="checkbox"> Zone Control Valves locked</label>
+                    <label class="check-item"><input type="checkbox"> Extinguishers yielded from sun</label>
+                    <label class="check-item"><input type="checkbox"> Exhaust Fan panels working</label>
+                    <label class="check-item"><input type="checkbox"> Inspected by AMC contractor</label>
+                    <label class="check-item"><input type="checkbox"> Any troubles in FACP panel</label>
+                    <label class="check-item"><input type="checkbox"> Smoke detectors not covered</label>
+                    <label class="check-item"><input type="checkbox"> FM200 working normal</label>
+                    <label class="check-item"><input type="checkbox"> Fire exits clearly marked</label>
+                    <label class="check-item"><input type="checkbox"> Emergency lights normal</label>
+                    <label class="check-item"><input type="checkbox"> FLS system signage displayed</label>
+                    <label class="check-item"><input type="checkbox"> No leakage from Fire lines</label>
+                    <label class="check-item"><input type="checkbox"> Fire exit doors clear</label>
+                    <label class="check-item"><input type="checkbox"> Fire exit doors open/close</label>
+                    <label class="check-item"><input type="checkbox"> Fire extinguishers checked</label>
+                    <label class="check-item"><input type="checkbox"> All safety inspected properly</label>
+                </div>
+                <div class="form-group"><label>Fire Safety Extra Comments</label><textarea></textarea></div>
+            </div>
+
+            <!-- Section 7 -->
+            <div class="section-block">
+                <h2>Section 7: Aisles (Selective / VNA / Multitier)</h2>
+                <h3>Inspect Aisles:</h3>
+                <div class="check-list">
+                    <label class="check-item"><input type="checkbox"> Aisles properly marked</label>
+                    <label class="check-item"><input type="checkbox"> Sprinkler/material stored sufficient</label>
+                    <label class="check-item"><input type="checkbox"> Materials stored on pallets</label>
+                    <label class="check-item"><input type="checkbox"> Pallets in good condition</label>
+                    <label class="check-item"><input type="checkbox"> Bins properly labelled</label>
+                    <label class="check-item"><input type="checkbox"> No unusual activities (VNA)</label>
+                    <label class="check-item"><input type="checkbox"> Racks clear from damage</label>
+                    <label class="check-item"><input type="checkbox"> Cargo stacked properly</label>
+                    <label class="check-item"><input type="checkbox"> No damage to multitier floors</label>
+                    <label class="check-item"><input type="checkbox"> Load capacity info boards fixed</label>
+                    <label class="check-item"><input type="checkbox"> Flue space maintained</label>
+                    <label class="check-item"><input type="checkbox"> Signage's fixed</label>
+                    <label class="check-item"><input type="checkbox"> Lighting is sufficient</label>
+                </div>
+                <div class="form-group">
+                    <label>Are all Aisles Sufficiently maintained?</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s7_q1" value="Yes"> Yes</label>
+                        <label><input type="radio" name="s7_q1" value="No"> No</label>
+                    </div>
+                </div>
+                <div class="form-group"><label>Aisles Extra Comment</label><textarea></textarea></div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Storage & Machinery (Sec 8, 12, 13) -->
+        <div id="tab3" class="tab-content">
+            <!-- Section 8 -->
+            <div class="section-block">
+                <h2>Section 8: Pallets and Pallet Condition</h2>
+                <div class="form-group"><label>Aisle Number(s) Checked</label><input type="text"></div>
+                <div class="form-group">
+                    <label>Pallet Overhang</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s8_q1" value="Yes"> Yes</label>
+                        <label><input type="radio" name="s8_q1" value="No"> No</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Pallet condition Checked</label>
+                    <div class="check-list">
+                        <label class="check-item"><input type="checkbox"> Checked</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Wood Condition</label>
+                    <div class="check-list">
+                        <label class="check-item"><input type="checkbox"> Missing wood</label>
+                        <label class="check-item"><input type="checkbox"> Split wood</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Pallet Wrapped</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s8_q2" value="Yes"> Yes</label>
+                        <label><input type="radio" name="s8_q2" value="No"> No</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Stored Correctly</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s8_q3" value="Yes"> Yes</label>
+                        <label><input type="radio" name="s8_q3" value="No"> No</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Pallets maintained and in good condition?</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s8_q4" value="Yes"> Yes</label>
+                        <label><input type="radio" name="s8_q4" value="No"> No</label>
+                    </div>
+                </div>
+                <div class="form-group"><label>Pallet Extra Comments</label><textarea></textarea></div>
+            </div>
+
+            <!-- Section 12 -->
+            <div class="section-block">
+                <h2>Section 12: MHE Charging / Chemical Room</h2>
+                <h3>Inspect Charging Room:</h3>
+                <div class="check-list">
+                    <label class="check-item"><input type="checkbox"> Storages labeled (MSDS)</label>
+                    <label class="check-item"><input type="checkbox"> Storage space clear of debris</label>
+                    <label class="check-item"><input type="checkbox"> Chemical storage temp controlled</label>
+                    <label class="check-item"><input type="checkbox"> No signs of leaks/spills</label>
+                    <label class="check-item"><input type="checkbox"> Spill response equipment accessible</label>
+                    <label class="check-item"><input type="checkbox"> Spill kit guidelines displayed</label>
+                    <label class="check-item"><input type="checkbox"> No damage to charging docks</label>
+                    <label class="check-item"><input type="checkbox"> Battery charging equipment good</label>
+                    <label class="check-item"><input type="checkbox"> Ventilation is proper</label>
+                    <label class="check-item"><input type="checkbox"> MHE parked properly</label>
+                    <label class="check-item"><input type="checkbox"> Eyewash Station accessible</label>
+                    <label class="check-item"><input type="checkbox"> Access clear of obstacles</label>
+                    <label class="check-item"><input type="checkbox"> Lifting/access equipment inspected</label>
+                </div>
+                <div class="form-group">
+                    <label>MHE charging/Chemical room maintained properly?</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s12_q1" value="Yes"> Yes</label>
+                        <label><input type="radio" name="s12_q1" value="No"> No</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 13 -->
+            <div class="section-block">
+                <h2>Section 13: Plant Machinery Safe Usage</h2>
+                <h3>Machine Check</h3>
+                <div class="form-group">
+                    <label>VNA Machine</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s13_vna" value="Yes"> Driven Safely?</label>
+                        <label><input type="radio" name="s13_vna_stored" value="Yes"> Stored correctly?</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Forklift</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s13_fork" value="Yes"> Driven Safely?</label>
+                        <label><input type="radio" name="s13_fork_stored" value="Yes"> Stored correctly?</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>MHE</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s13_mhe" value="Yes"> Driven Safely?</label>
+                        <label><input type="radio" name="s13_mhe_stored" value="Yes"> Stored correctly?</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Trolley Jack</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s13_trolley" value="Yes"> Driven Safely?</label>
+                        <label><input type="radio" name="s13_trolley_stored" value="Yes"> Stored correctly?</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Cleaning Machine</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s13_clean" value="Yes"> Driven Safely?</label>
+                        <label><input type="radio" name="s13_clean_stored" value="Yes"> Stored correctly?</label>
+                    </div>
+                </div>
+                <div class="form-group"><label>Plant Machinery extra comments</label><textarea></textarea></div>
+            </div>
+        </div>
+
+        <!-- TAB 4: Personnel & Hygiene (Sec 9, 14, 15) -->
+        <div id="tab4" class="tab-content">
+            <!-- Section 9 -->
+            <div class="section-block">
+                <h2>Section 9: Personal Protective Equipment (PPE)</h2>
+                <h3>Check PPE Status:</h3>
+                <div class="check-list">
+                    <label class="check-item"><input type="checkbox"> PPE available for all staff</label>
+                    <label class="check-item"><input type="checkbox"> Staff using appropriate PPE</label>
+                    <label class="check-item"><input type="checkbox"> PPE clear from damage</label>
+                    <label class="check-item"><input type="checkbox"> Anti-impact gloves used (heavy lifting)</label>
+                    <label class="check-item"><input type="checkbox"> Chemical handling by trained persons</label>
+                    <label class="check-item"><input type="checkbox"> Staff awareness on PPE usage</label>
+                </div>
+                <div class="form-group">
+                    <label>PPE is maintained Properly?</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s9_q1" value="Yes"> Yes</label>
+                        <label><input type="radio" name="s9_q1" value="No"> No</label>
+                    </div>
+                </div>
+                <div class="form-group"><label>PPE related Extra Comments</label><textarea></textarea></div>
+            </div>
+
+            <!-- Section 14 -->
+            <div class="section-block">
+                <h2>Section 14: Pantries Area</h2>
+                <h3>Inspect Pantry:</h3>
+                <div class="check-list">
+                    <label class="check-item"><input type="checkbox"> Area cleaned/checklist signed</label>
+                    <label class="check-item"><input type="checkbox"> Food leftover disposed</label>
+                    <label class="check-item"><input type="checkbox"> Utensils cleaned/stored</label>
+                    <label class="check-item"><input type="checkbox"> Food/snacks stored appropriately</label>
+                    <label class="check-item"><input type="checkbox"> Tea/Coffee in closed containers</label>
+                    <label class="check-item"><input type="checkbox"> Any insects found crawling</label>
+                    <label class="check-item"><input type="checkbox"> Garbage bins maintained</label>
+                </div>
+                <div class="form-group">
+                    <label>Is pantry area maintained proper?</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s14_q1" value="Yes"> Yes</label>
+                        <label><input type="radio" name="s14_q1" value="No"> No</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 15 -->
+            <div class="section-block">
+                <h2>Section 15: First Aid Boxes</h2>
+                <h3>Inspect First Aid:</h3>
+                <div class="check-list">
+                    <label class="check-item"><input type="checkbox"> Check contents available</label>
+                    <label class="check-item"><input type="checkbox"> Check expiry dates</label>
+                    <label class="check-item"><input type="checkbox"> Check box clean/tidy</label>
+                </div>
+                <div class="form-group">
+                    <label>Missing items?</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s15_q1" value="Yes"> Yes</label>
+                        <label><input type="radio" name="s15_q1" value="No"> No</label>
+                    </div>
+                </div>
+
+                <h3>Plant Machinery Safe Usage (Operator Level)</h3>
+                <div class="check-list">
+                    <label class="check-item"><input type="checkbox"> VNA</label>
+                    <label class="check-item"><input type="checkbox"> Fork Lift</label>
+                    <label class="check-item"><input type="checkbox"> Reach Truck</label>
+                    <label class="check-item"><input type="checkbox"> PPT Machine</label>
+                </div>
+                <div class="form-group"><label>Operator Details</label><input type="text"></div>
+                <div class="form-group">
+                    <label>Signature & Date</label>
+                    <div class="signature-pad">Signature Area</div>
+                    <input type="date">
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: Waste Management (Sec 10, 11) -->
+        <div id="tab5" class="tab-content">
+            <!-- Section 10 -->
+            <div class="section-block">
+                <h2>Section 10: Waste Cartons / Plastic / Scrap Pallets</h2>
+                <h3>Waste Area Inspection:</h3>
+                <div class="check-list">
+                    <label class="check-item"><input type="checkbox"> Waste cartons bundles stacked properly</label>
+                    <label class="check-item"><input type="checkbox"> Pickup booked to recycle waste</label>
+                    <label class="check-item"><input type="checkbox"> Incompatible pallets segregated</label>
+                    <label class="check-item"><input type="checkbox"> Waste pallets inspected</label>
+                    <label class="check-item"><input type="checkbox"> Plastic film stored in designated place</label>
+                    <label class="check-item"><input type="checkbox"> Pallets height not above boundary wall</label>
+                    <label class="check-item"><input type="checkbox"> Stored away from traffic</label>
+                    <label class="check-item"><input type="checkbox"> Proper signage's displayed</label>
+                    <label class="check-item"><input type="checkbox"> Fire Extinguishers in place</label>
+                    <label class="check-item"><input type="checkbox"> Area clear of loose debris</label>
+                </div>
+                <div class="form-group">
+                    <label>Waste Recycling Area maintained properly?</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s10_q1" value="Yes"> Yes</label>
+                        <label><input type="radio" name="s10_q1" value="No"> No</label>
+                    </div>
+                </div>
+                
+                <h3>Waste Loading Details</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Gate Pass # / Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Waste Cartons loads</td>
+                                <td><input type="date"></td>
+                                <td><input type="text" placeholder="Gate Pass #"></td>
+                            </tr>
+                            <tr>
+                                <td>Waste Plastics loads</td>
+                                <td>-</td>
+                                <td><input type="text" placeholder="NIL/Value"></td>
+                            </tr>
+                            <tr>
+                                <td>Waste Wooden Pallets</td>
+                                <td>-</td>
+                                <td><input type="text" placeholder="NIL/Value"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Section 11 -->
+            <div class="section-block">
+                <h2>Section 11: General Waste Skip</h2>
+                <h3>Skip Status:</h3>
+                <div class="check-list">
+                    <label class="check-item"><input type="checkbox"> Full</label>
+                    <label class="check-item"><input type="checkbox"> Half Filled</label>
+                    <label class="check-item"><input type="checkbox"> Skips placement area clear of cracks/damages</label>
+                    <label class="check-item"><input type="checkbox"> Area clear of blockage</label>
+                </div>
+                <div class="form-group">
+                    <label>General Waste skips area maintained properly?</label>
+                    <div class="yes-no-group">
+                        <label><input type="radio" name="s11_q1" value="Yes"> Yes</label>
+                        <label><input type="radio" name="s11_q1" value="No"> No</label>
+                    </div>
+                </div>
+
+                <h3>Skip Placement Log</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Skip ID</th>
+                                <th>Booked Date</th>
+                                <th>Reference ID</th>
+                                <th>Collected Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><input type="text"></td>
+                                <td><input type="date"></td>
+                                <td><input type="text"></td>
+                                <td><input type="date"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 6: Final Commitments (Sec 16) -->
+        <div id="tab6" class="tab-content">
+            <!-- Section 16 -->
+            <div class="section-block">
+                <h2>Section 16: Final Commitments</h2>
+                <div class="form-group">
+                    <label>Observer Commitment</label>
+                    <textarea placeholder="I confirm that the inspection was carried out as per standards..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Final Signature</label>
+                    <div class="signature-pad">Signature Canvas Area</div>
+                </div>
+                <button class="btn-submit" onclick="alert('Form Submitted Successfully!')">Submit Checklist</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="switchTab('tab1', this)">1. General</button>
+        <button class="nav-btn" onclick="switchTab('tab2', this)">2. Infra</button>
+        <button class="nav-btn" onclick="switchTab('tab3', this)">3. Storage</button>
+        <button class="nav-btn" onclick="switchTab('tab4', this)">4. Personnel</button>
+        <button class="nav-btn" onclick="switchTab('tab5', this)">5. Waste</button>
+        <button class="nav-btn" onclick="switchTab('tab6', this)">6. Final</button>
+    </nav>
+</div>
+
+<script>
+    function switchTab(tabId, btnElement) {
+        // Hide all tab contents
+        const contents = document.querySelectorAll('.tab-content');
+        contents.forEach(content => content.classList.remove('active'));
+
+        // Show selected tab content
+        document.getElementById(tabId).classList.add('active');
+
+        // Update button styles
+        const buttons = document.querySelectorAll('.nav-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+
+        // Update Progress Bar
+        updateProgress(tabId);
+        
+        // Scroll to top of content area
+        document.querySelector('.content-area').scrollTop = 0;
+    }
+
+    function updateProgress(tabId) {
+        // Calculate progress based on tab index (1 to 6)
+        const tabNumber = parseInt(tabId.replace('tab', ''));
+        const totalTabs = 6;
+        const percentage = Math.round((tabNumber / totalTabs) * 100);
+
+        document.getElementById('progressBar').style.width = percentage + '%';
+        document.getElementById('progressText').innerText = percentage + '%';
+    }
+</script>
+
+</body>
+</html>
